@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>LJ Smart Cut Studio</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="face" lang="ar" dir="rtl" data-state="ready">
+ <canvas aria-hidden="true"></canvas>
+ <div class="head">
+  <span class="brand" dir="ltr"><svg class="mark" viewBox="0 0 40 36" aria-hidden="true"><defs><linearGradient id="ljInk" x2="1" y2="1"><stop stop-color="#77fff8"/><stop offset=".55" stop-color="#199cff"/><stop offset="1" stop-color="#a16aff"/></linearGradient></defs><path fill="url(#ljInk)" d="M8 4H16L10 25H20L17.5 32H0ZM23 4H40L34 25Q32 32 24 32H20L22 25H24Q26 25 27 22L30 11H21Z"/></svg><b>Smart Cut</b><svg class="by" role="img" aria-label="by Mohamed Seyam"><text y="9" textLength="100%" fill="url(#ljInk)">by Mohamed Seyam</text></svg></span>
+  <button type="button" id="gear" class="gear" aria-label="الإعدادات" title="الإعدادات · F2"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6.2h7.4M15 6.2h2M3 13.8h2M9.6 13.8H17"/><circle cx="12.7" cy="6.2" r="2.2"/><circle cx="7.3" cy="13.8" r="2.2"/></svg></button>
+ </div>
+ <button type="button" id="btnCut" class="lens"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true"></svg><span class="count"><b dir="ltr"></b><small></small></span></button>
+ <div class="say"><p class="t"></p><p class="s"></p><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+ <div class="say ghost" aria-hidden="true"><p class="t"><span></span></p><p class="s"><span></span></p></div>
+ <p class="heard" role="status" aria-live="polite"></p>
+ <div class="cap">
+  <textarea id="request" dir="auto" spellcheck="false" aria-label="المطلوب الاحتفاظ به أو كتمه" placeholder="اكتب اللي يفضل، والباقي يتشال. مثلًا: خلّي إجابات الضيف بس."></textarea>
+  <div class="modes" role="group" aria-label="طريقة الاختيار">
+   <button type="button" id="modeDefault" data-m="ready" aria-pressed="true" title="بيسيب أفضل محاولة وبيشيل الملقّن والتكرارات"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.2 10.7 8 15.5 9.7 10.7 11.4 9 16.2 7.3 11.4 2.5 9.7 7.3 8Z"/><path d="M15.7 2.6v3.6M13.9 4.4h3.6"/></svg>افتراضي</button>
+   <button type="button" id="modeCustom" data-m="custom" aria-pressed="false" title="بتكتب إنت الكلام اللي يفضل"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.4 13.2 9.5-9.5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8l-9.5 9.5-4.1.7Z"/></svg>مخصّص</button>
+  </div>
+  <button type="button" id="btnAct" class="act"></button>
+ </div>
+ <div class="fine"><button type="button" id="fineA"></button><button type="button" id="fineB"></button></div>
+ <div class="tip" role="tooltip"></div>
+
+ <section id="settings" class="sheet" role="dialog" aria-labelledby="title">
+  <header><h2 id="title">الإعدادات</h2><button type="button" id="btnClose" class="x" aria-label="إغلاق"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></button></header>
+  <div class="tabs"><button type="button" data-pane="gem">Gemini</button><button type="button" data-pane="rhythm">الإيقاع</button><button type="button" data-pane="system">النظام</button><button type="button" data-pane="help">مساعدة</button></div>
+
+  <div class="pane" id="gem">
+   <div class="set">
+    <div class="row" id="account"><span>حساب جوجل</span><span class="end"><em id="accountState" role="status"></em><button type="button" id="signNow" class="soft"></button></span></div>
+    <label class="row"><span>المتصفح</span><select id="sWindow"><option value="studio">خاص بالبلجن</option><option value="background">متصفحي، من غير ما يظهر</option><option value="visible">متصفحي، وظاهر</option></select></label>
+    <label class="row"><span>البرنامج</span><select id="sBrowser"><option value="auto">تلقائي</option><option value="edge">Microsoft Edge</option><option value="brave">Brave</option><option value="chrome">Google Chrome</option></select></label>
+    <label class="row" id="profileRow"><span>البروفايل</span><input id="sProfile" maxlength="100" dir="ltr" placeholder="تلقائي"></label>
+    <div class="row" id="connectRow"><span>إضافة LJ Studio Link</span><span class="end"><button type="button" id="watchTour" class="soft">الشرح</button><button type="button" id="connect" class="soft">ربط</button></span></div>
+    <label class="row"><span>الموديل</span><select id="sModel"><option value="auto">تلقائي</option><option value="Neon">Neon</option><option value="Helium Pro">Helium Pro</option><option value="Helium">Helium</option><option value="current">المختار في Gemini</option><option value="custom">اسم تاني…</option></select></label>
+    <label class="row hidden" id="custom"><span>اسم الموديل</span><input id="sCustom" maxlength="64" dir="ltr" placeholder="زي ما مكتوب في Gemini"></label>
+    <label class="row"><span>مصدر الاختيار</span><select id="sMode"><option value="auto">تلقائي</option><option value="cloud">Gemini دايمًا</option><option value="local">محلي، من غير رفع</option></select></label>
+   </div>
+   <p id="setupInfo" role="status"></p>
+   <p id="profileNote">سيب البروفايل فاضي عشان يتحدد لوحده، أو اكتب Default أو Profile 1.</p>
+   <div class="set"><label class="row"><span>لو Gemini فشل 3 مرات، قُص على السكتات</span><input type="checkbox" role="switch" id="sFinish" checked></label></div>
+   <p>اللي بيتبعت لـ Gemini هو صوت المقاطع المحددة بس، وعلى حسابك إنت.</p>
+   <p>في التلقائي، لو حددت ملف دليل مع المقاطع البلجن بيقص بيه من غير Gemini.</p>
+   <div class="set"><div class="row"><span>البرومبت كامل</span><button type="button" id="btnPrompt" class="soft">عدّل المطلوب</button></div><textarea id="sPrompt" rows="7" dir="auto" aria-label="البرومبت كامل" readonly></textarea></div>
+  </div>
+
+  <div class="pane hidden" id="rhythm">
+   <div class="set">
+    <div class="row"><label for="sGap">بين الجمل</label><span class="num"><button type="button" aria-label="أقل">−</button><input id="sGap" type="number" min="0" max="600" value="2"><button type="button" aria-label="أكتر">+</button></span></div>
+    <div class="row"><label for="sEnd">السكتة الأخيرة</label><span class="num"><button type="button" aria-label="أقل">−</button><input id="sEnd" type="number" min="0" max="600" value="12"><button type="button" aria-label="أكتر">+</button></span></div>
+    <div class="row"><label for="sMin">أقصر لقطة</label><span class="num"><button type="button" aria-label="أقل">−</button><input id="sMin" type="number" min="1" max="1800" value="30"><button type="button" aria-label="أكتر">+</button></span></div>
+    <div class="row"><label for="sPause">اقفل السكتات من</label><span class="num"><button type="button" aria-label="أقل">−</button><input id="sPause" type="number" min="1" max="600" value="5"><button type="button" aria-label="أكتر">+</button></span></div>
+    <div class="row"><label for="sDram">سيب الوقفات من</label><span class="num"><button type="button" aria-label="أقل">−</button><input id="sDram" type="number" min="1" max="600" value="8"><button type="button" aria-label="أكتر">+</button></span></div>
+    <div class="row"><label for="sUtt">لقطة جديدة بعد</label><span class="num"><button type="button" aria-label="أقل">−</button><input id="sUtt" type="number" min="1" max="1800" value="25"><button type="button" aria-label="أكتر">+</button></span></div>
+   </div>
+   <p>الأرقام بالفريم، وبتشتغل من القص الجاي.</p>
+   <div class="set">
+    <label class="row"><span>نوّع قطعات J وL</span><input type="checkbox" role="switch" id="sJL" checked></label>
+    <label class="row"><span>وقفة قبل آخر جملة</span><input type="checkbox" role="switch" id="sEndOn" checked></label>
+   </div>
+   <div class="set"><div class="row"><span>الأرقام الأصلية</span><button type="button" id="defaults" class="soft">رجّعها</button></div></div>
+  </div>
+
+  <div class="pane hidden" id="system">
+   <div class="set">
+    <div class="row"><span>المحرك وأدوات الصوت</span><button type="button" id="test" class="soft">افحص</button></div>
+    <label class="row"><span>Python</span><input id="sPy" dir="ltr" placeholder="تلقائي"></label>
+    <label class="row"><span>مكان الحفظ</span><input id="sOut" dir="ltr" placeholder="جنب المشروع"></label>
+    <div class="row"><span>سجل النشاط</span><button type="button" id="openLog" class="soft">عرض</button></div>
+    <div class="row" id="extRow"><span>فولدر الإضافة</span><span class="end"><input id="sExt" dir="ltr" readonly><button type="button" id="copyExt" class="soft">نسخ</button></span></div>
+   </div>
+   <p id="health" role="status" dir="auto"></p><p id="logPath" dir="ltr"></p>
+   <p id="version"></p>
+  </div>
+
+  <div class="pane hidden" id="help">
+   <div class="set">
+    <div class="row"><span>ملف دليل من عندك</span><span class="end"><em id="details" dir="auto"></em><button type="button" id="detach" class="soft hidden">شيله</button><button type="button" id="browse" class="soft">اختيار</button></span></div>
+    <div class="row"><span>صوت المقاطع MP3</span><button type="button" id="export" class="soft">تصدير</button></div>
+    <div class="row"><span>البرومبت</span><button type="button" id="copy" class="soft">نسخ</button></div>
+    <div class="row hidden" id="savedRow"><span>قص محفوظ ما كملش</span><button type="button" id="discard" class="soft">امسحه</button></div>
+   </div>
+   <p id="toolMsg" role="status"></p>
+   <p id="last" dir="auto"></p>
+   <div class="set text">
+    <ol>
+     <li>احفظ المشروع، وحدّد المقاطع على التايملاين بسرعتها العادية.</li>
+     <li>اضغط على العدسة. أول مرة بس هيطلب تسجيل دخول بجوجل.</li>
+     <li>سيب Gemini ياخد وقته. لو بريمير اتقفل، القص بيكمّل لوحده لما تفتح المشروع.</li>
+     <li>راجع السيكونس الجديد قبل التسليم.</li>
+    </ol>
+   </div>
+   <p>الصوت بيتاخد من الملفات الأصلية، فالإيفكتس وكتم التراكات مش بيتحسبوا. ولو مقطعين فوق بعض، اللي بيبدأ الأول هو اللي بيتسمع.</p>
+   <p>عايز تشتغل من غير رفع؟ اختار ملف دليل بنفس مدة التسجيل، والمرفوض فيه مكتوم.</p>
+  </div>
+ </section>
+</main>
+
+<section id="linkWizard" class="over hidden" tabindex="-1" lang="ar" dir="rtl" aria-labelledby="linkTitle" role="dialog" aria-modal="true">
+ <div class="pairContent">
+  <div class="pairArt" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M20 30 31 19M17 21l-4 4a8 8 0 1 0 11 11l5-5M31 27l4-4a8 8 0 1 0-11-11l-5 5"/></svg></div>
+  <span class="pairName" dir="ltr">LJ Studio Link</span>
+  <div class="tourBar"><h1 id="linkTitle">ربط المتصفح</h1><div id="tourBrowsers" class="tourBrowsers hidden"><button type="button" data-browser="chrome">Chrome</button><button type="button" data-browser="edge">Edge</button></div></div>
+  <div id="liveDisplay" class="tourDisplay hidden"></div>
+  <p id="linkIntro"></p>
+  <ol id="linkSteps" class="hidden"></ol>
+  <input id="linkPath" class="hidden" readonly dir="ltr" aria-label="مسار الإضافة">
+  <div class="linkActions"><button type="button" id="linkAction" class="primary">تثبيت على Edge</button><button type="button" id="copyPathOnly" class="hidden" title="نسخ المسار فقط" aria-label="نسخ المسار فقط"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v9a2 2 0 0 0 2 2h1"/></svg></button></div>
+  <button type="button" class="link hidden" id="tourFresh"></button>
+  <div id="linkStatus" role="status"></div>
+  <div class="pairOptions"><button type="button" id="linkCheck" class="link">فحص الاتصال</button><button type="button" id="linkPrefs" class="link">الإعدادات</button><button type="button" id="linkLocal" class="link">محلي فقط</button></div>
+ </div>
+</section>
+<section id="demoWindow" class="over tourModal hidden" role="dialog" aria-modal="true" aria-labelledby="demoTitle" lang="ar" dir="rtl">
+ <div class="pairContent">
+  <div class="tourBar"><h2 id="demoTitle">شرح التثبيت</h2><div class="tourBrowsers"><button type="button" data-browser="chrome">Chrome</button><button type="button" data-browser="edge">Edge</button></div></div>
+  <div id="demoDisplay" class="tourDisplay hidden"></div>
+  <div class="tourFoot"><button type="button" class="link" id="demoMode"></button><button type="button" class="tourClose" id="demoClose">إغلاق</button></div>
+ </div>
+</section>
+<script src="js/tour.js"></script><script src="js/bridge.js"></script><script src="js/glass.js"></script><script src="js/view.js"></script><script src="js/main.js"></script>
+</body></html>
